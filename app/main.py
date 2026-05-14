@@ -1,5 +1,6 @@
 import uuid
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import Response
 from typing import Dict, List, Optional
 from app.models import RawInput, IntentAnalysis, Question, UserAnswer, QuestionnaireSession, FinalPrompt
 from app.services.intent_service import intent_service
@@ -12,6 +13,7 @@ from app.services.conflict_service import conflict_service
 from app.services.lint_service import lint_service
 from app.services.optimization_service import optimization_service
 from app.services.zenith_service import zenith_service
+from app.utils.whatsapp_utils import handle_whatsapp_webhook
 
 app = FastAPI(title="CAPE - Context-Aware Prompt Engineering Agent")
 
@@ -21,6 +23,11 @@ sessions: Dict[str, QuestionnaireSession] = {}
 @app.get("/personas")
 async def list_personas():
     return await persona_service.get_all_personas()
+
+@app.post("/whatsapp")
+async def whatsapp_webhook(request: Request):
+    twiml_response = await handle_whatsapp_webhook(request)
+    return Response(content=twiml_response, media_type="application/xml")
 
 @app.post("/analyze", response_model=QuestionnaireSession)
 async def analyze_intake(raw_input: RawInput, username: str = "default_user", persona: Optional[str] = None, scan_dir: Optional[str] = None):
@@ -132,4 +139,4 @@ async def synthesize(session_id: str, target_engine: str = "ChatGPT", use_zenith
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8005)
+    uvicorn.run(app, host="0.0.0.0", port=8008)
