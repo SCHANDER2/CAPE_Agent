@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "CAPE - Context-Aware Prompt Engineering",
+  "version": "1.0.0",
+  "description": "World-class prompt engineering agent directly in your browser.",
+  "action": {
+    "default_popup": "index.html"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*"
+      ],
+      "js": ["src/contentScript.js"]
+    }
+  ],
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost:8008/*",
+    "https://*.ngrok.io/*"
+  ]
+}
